@@ -1,8 +1,8 @@
 # LAMES ARCADE
 
-Standalone multiplayer quiz experience for LAMES.
+Standalone multiplayer quiz experience for LAMES1.
 
-- Vercel project: `lames-arcade-play`
-- Root directory: `arcade/`
-- Backend: shared LAMES Supabase project
-- Authentication: existing LAMES accounts only
+- Vercel project: `lames1`
+- Route: `/arcade/`
+- Backend: shared LAMES Supabase project (`ejmraawueuvfjiwoxmgm`)
+- Authentication: existing LAMES accounts and shared Supabase session
