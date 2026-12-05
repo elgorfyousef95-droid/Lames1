@@ -327,7 +327,7 @@ function renderPlayzoneCards(){
   const game=playzoneGames.find(g=>g.game_key===card.dataset.mode);if(!game)return;
   card.disabled=false;
   card.style.setProperty('--accent',game.accent_color||'#d8b36a');
-  if(game.cover_url)card.style.setProperty('--card-cover','url("'+game.cover_url.replace(/"/g,'%22')+'")');
+  if(game.background_url||game.cover_url){const image=game.background_url||game.cover_url;card.style.setProperty('--card-cover','url("'+image.replace(/"/g,'%22')+'")');}
   const en=card.querySelector('.english'),title=card.querySelector('h3'),desc=card.querySelector('.card-copy p'),foot=card.querySelector('.card-foot span');
   if(en)en.textContent=game.title_en;
   if(title)title.textContent=game.title_ar;
@@ -504,6 +504,7 @@ function renderRoom(){
  if(!room)return;
  updateHeader();renderPlayers();
  const s=room.state||{};
+ const activeGame=playzoneGames.find(g=>g.game_key===s.mode);if(activeGame?.background_url)document.body.style.backgroundImage='linear-gradient(135deg,rgba(5,10,18,.90),rgba(5,10,18,.78)),url("'+activeGame.background_url.replace(/"/g,'%22')+'")';
  $('bannerTitle').textContent=s.phase==='finished'?'انتهت المواجهة':s.phase==='waiting'?'الغرفة جاهزة — في انتظار المنافس':'المواجهة شغالة';
  $('bannerText').textContent=s.phase==='waiting'?'ابعت كود الغرفة أو رابط الدعوة للاعب الثاني.':s.phase==='finished'?'شوف النتيجة النهائية وسجل الجولة.':'كل حركة بتتسجل مباشرة بين الجهازين.';
  if(!room.guest_id){$('gameContent').innerHTML='<div class="waiting-box"><div class="waiting-ring">⌘</div><h3>مستنيين اللاعب الثاني</h3><p>الغرفة اتعملت بنجاح. شارك الكود اللي فوق مع صاحبك، أول ما يدخل هتبدأ اللعبة تلقائيًا.</p><button class="primary" onclick="document.getElementById(&quot;copyInvite&quot;).click()">نسخ رابط الدعوة</button></div>';renderChatPanel();return}
