@@ -7,7 +7,7 @@
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY);
 const $=id=>document.getElementById(id);
-const next=new URLSearchParams(location.search).get('next')||'./index.html';
+const next=new URLSearchParams(location.search).get('next')||'./hub.html';
 function safeNext(v){return v.startsWith('./')&&!v.includes('://')?v:'./index.html'}
 const{data:{session}}=await db.auth.getSession();if(session)location.replace(safeNext(next));
 $('accountNumber').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,9));
