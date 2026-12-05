@@ -348,9 +348,13 @@ function renderCaseLibrary(){
   const selected=selectedCaseKey===c.case_key;
   return '<button class="case-tile '+(selected?'selected':'')+'" data-case-key="'+safe(c.case_key)+'" style="--case-cover:url(\''+(c.cover_url||'')+'\')"><span class="case-tile-number">CASE '+String(i+1).padStart(2,'0')+'</span><span class="case-tile-copy"><b>'+safe(c.title)+'</b><small>'+safe(c.place)+' · '+c.clues.length+' أدلة · '+c.estimated_minutes+' دقيقة</small><span>'+('★'.repeat(Math.min(5,c.difficulty))+'☆'.repeat(Math.max(0,5-c.difficulty)))+'</span></span></button>';
  }).join('');
- grid.querySelectorAll('[data-case-key]').forEach(btn=>btn.onclick=()=>{
+ grid.querySelectorAll('[data-case-key]').forEach(btn=>btn.onclick=async()=>{
+  if(busy||room)return;
   selectedCaseKey=btn.dataset.caseKey;renderCaseLibrary();
-  const chosen=cases.find(c=>c.case_key===selectedCaseKey);toast('تم اختيار ملف: '+chosen.title);
+  const chosen=cases.find(c=>c.case_key===selectedCaseKey);
+  if(!chosen){toast('القضية غير موجودة في قاعدة البيانات. حدّث الصفحة وحاول مجددًا.');return}
+  toast('جاري تجهيز ملف التحقيق وإنشاء غرفة اللعب...');
+  await createRoom('case');
  });
 }
 function renderPlayerStats(rows){
