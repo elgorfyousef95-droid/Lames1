@@ -209,7 +209,7 @@ body[data-game-page="case"] .game-card:not([data-mode="case"]){display:none!impo
 body[data-game-page="case"] .game-card[data-mode="case"]{min-height:430px}
 
 @media(max-width:650px){body[data-game-page="case"] .game-card[data-mode="case"]{min-height:360px}}
-</style>
+.case-create-bar{margin-top:16px;padding:18px 20px;border:1px solid #e9c47a55;border-radius:18px;background:linear-gradient(110deg,#e9c47a12,#ffffff05);display:flex;align-items:center;justify-content:space-between;gap:14px}.case-create-bar b{display:block;color:#f2e4c8;font-size:15px}.case-create-bar p{margin:5px 0 0;color:#9eacbd;font-size:11px;line-height:1.8}.case-create-bar .primary:disabled{opacity:.45;cursor:not-allowed;transform:none}.invite-share{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.invite-share .invite-code{font:900 23px 'Playfair Display',serif;letter-spacing:6px;color:#f4d28c;border:1px dashed #e9c47a88;border-radius:12px;padding:8px 13px;background:#e9c47a12}.invite-share-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid #ffffff16;background:#e9c47a08}.invite-share-wrap small{display:block;color:#b9c6d4;font-size:10px;margin-bottom:4px}.invite-share-wrap strong{font-size:14px;color:#f5ead5}@media(max-width:600px){.case-create-bar,.invite-share-wrap{align-items:stretch;flex-direction:column}.case-create-bar .primary,.invite-share button{width:100%}.room-head{align-items:flex-start;flex-direction:column}.room-code{width:100%;justify-content:space-between}.invite-share{width:100%}.invite-share .invite-code{flex:1;text-align:center}}</style>
 <script>(function(){document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault()})})();</script></head>
 <body data-game-page="case">
 <div id="app">
@@ -259,6 +259,7 @@ body[data-game-page="case"] .game-card[data-mode="case"]{min-height:430px}
  <section class="case-library">
   <div class="section-head"><div><small>INVESTIGATION ARCHIVE</small><h2>مكتبة القضايا</h2><p>اختار ملف التحقيق الذي ستخوضه أنت ومنافسك. الأدلة والحلول تُدار من قاعدة بيانات لميس.</p></div><span class="library-count" id="caseCount">ملفات التحقيق</span></div>
   <div class="case-library-grid" id="caseLibraryGrid"></div>
+  <div class="case-create-bar"><div><b id="selectedCaseTitle">اختار القضية اللي هتلعبها</b><p id="selectedCaseMeta">حدد ملف التحقيق، وبعدها أنشئ غرفة وشارك رمز الدعوة مع منافسك.</p></div><button class="primary" id="createCaseRoom" disabled>إنشاء غرفة بالقضية المختارة</button></div>
  </section>
  <section class="room-panel">
   <div class="room-info"><div class="room-icon">⌘</div><div><h3>وصلك كود دعوة؟</h3><p>ادخل كود الغرفة الذي أرسله لك منافسك، وانضم للمواجهة فورًا.</p><div class="notice">الغرف وحالة اللعب محفوظة في قاعدة بيانات لميس، وتعمل بين الأجهزة.</div></div></div>
@@ -271,7 +272,7 @@ body[data-game-page="case"] .game-card[data-mode="case"]{min-height:430px}
   <div class="room-code"><span>كود الغرفة</span><b id="roomCodeLabel">------</b><button class="ghost" id="copyRoomCode">نسخ</button></div>
  </div>
  <div class="room-shell">
-  <div class="room-banner"><div><h3 id="bannerTitle">استعد للمواجهة</h3><p id="bannerText">شارك الكود مع اللاعب الثاني لبدء الجولة.</p></div><div class="action-row"><button class="secondary" id="copyInvite">نسخ رابط الدعوة</button><button class="secondary" id="leaveRoom">العودة للألعاب</button></div></div>
+  <div class="room-banner"><div><h3 id="bannerTitle">استعد للمواجهة</h3><p id="bannerText">شارك الكود مع اللاعب الثاني لبدء الجولة.</p></div><div class="action-row"><button class="secondary" id="copyInvite">نسخ رابط الدعوة</button><button class="secondary" id="shareInvite">إرسال الدعوة</button><button class="secondary" id="leaveRoom">العودة للألعاب</button></div></div><div class="invite-share-wrap"><div><small>رمز الدعوة الخاص بالغرفة</small><strong>ابعته للاعب الثاني ليدخل نفس الغرفة</strong></div><div class="invite-share"><span class="invite-code" id="inviteCodeBig">------</span><button class="primary" id="copyInviteCode">نسخ الرمز</button></div></div>
   <div class="room-content">
    <div class="players-bar" id="playersBar"></div>
    <div id="gameContent"></div>
@@ -348,16 +349,19 @@ function renderCaseLibrary(){
  const grid=$('caseLibraryGrid');if(!grid)return;
  grid.innerHTML=cases.map((c,i)=>{
   const selected=selectedCaseKey===c.case_key;
-  return '<button class="case-tile '+(selected?'selected':'')+'" data-case-key="'+safe(c.case_key)+'" style="--case-cover:url(\''+(c.cover_url||'')+'\')"><span class="case-tile-number">CASE '+String(i+1).padStart(2,'0')+'</span><span class="case-tile-copy"><b>'+safe(c.title)+'</b><small>'+safe(c.place)+' · '+c.clues.length+' أدلة · '+c.estimated_minutes+' دقيقة</small><span>'+('★'.repeat(Math.min(5,c.difficulty))+'☆'.repeat(Math.max(0,5-c.difficulty)))+'</span></span></button>';
+  return '<button type="button" class="case-tile '+(selected?'selected':'')+'" data-case-key="'+safe(c.case_key)+'" style="--case-cover:url(\''+(c.cover_url||'')+'\')"><span class="case-tile-number">CASE '+String(i+1).padStart(2,'0')+'</span><span class="case-tile-copy"><b>'+safe(c.title)+'</b><small>'+safe(c.place)+' · '+c.clues.length+' أدلة · '+c.estimated_minutes+' دقيقة</small><span>'+('★'.repeat(Math.min(5,c.difficulty))+'☆'.repeat(Math.max(0,5-c.difficulty)))+'</span></span></button>';
  }).join('');
- grid.querySelectorAll('[data-case-key]').forEach(btn=>btn.onclick=async()=>{
+ grid.querySelectorAll('[data-case-key]').forEach(btn=>btn.onclick=()=>{
   if(busy||room)return;
-  selectedCaseKey=btn.dataset.caseKey;renderCaseLibrary();
-  const chosen=cases.find(c=>c.case_key===selectedCaseKey);
-  if(!chosen){toast('القضية غير موجودة في قاعدة البيانات. حدّث الصفحة وحاول مجددًا.');return}
-  toast('جاري تجهيز ملف التحقيق وإنشاء غرفة اللعب...');
-  await createRoom('case');
+  selectedCaseKey=btn.dataset.caseKey;renderCaseLibrary();updateSelectedCase();
  });
+ updateSelectedCase();
+}
+function updateSelectedCase(){
+ const chosen=cases.find(c=>c.case_key===selectedCaseKey);
+ if($('selectedCaseTitle'))$('selectedCaseTitle').textContent=chosen?chosen.title:'اختار القضية اللي هتلعبها';
+ if($('selectedCaseMeta'))$('selectedCaseMeta').textContent=chosen?chosen.place+' · '+chosen.clues.length+' أدلة · '+chosen.estimated_minutes+' دقيقة. اضغط إنشاء غرفة للحصول على رمز دعوة فوري.':'حدد ملف التحقيق أولاً.';
+ if($('createCaseRoom'))$('createCaseRoom').disabled=!chosen||busy;
 }
 function renderPlayerStats(rows){
  const total={matches:0,wins:0,points:0};
@@ -448,7 +452,7 @@ function renderPlayers(){
 }
 function updateHeader(){
  if(!room)return;
- const m=currentMode();$('roomGlyph').textContent=m.glyph;$('roomGameTitle').textContent=m.title;$('roomSubtitle').textContent=m.subtitle;$('roomCodeLabel').textContent=room.room_code;
+ const m=currentMode();$('roomGlyph').textContent=m.glyph;$('roomGameTitle').textContent=m.title;$('roomSubtitle').textContent=m.subtitle;$('roomCodeLabel').textContent=room.room_code;if($('inviteCodeBig'))$('inviteCodeBig').textContent=room.room_code;
 }
 function inviteUrl(){return location.origin+location.pathname+'?room='+room.room_code}
 async function copyText(value){try{await navigator.clipboard.writeText(value);toast('اتنسخ بنجاح. ابعته لمنافسك.')}catch{const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('اتنسخ بنجاح.')}}
@@ -468,17 +472,20 @@ function initialState(mode){
  return base;
 }
 async function createRoom(mode){
- if(busy)return;busy=true;
+ if(busy)return;
+ if(mode==='case'&&!selectedCaseKey){toast('اختار القضية الأول.');return}
+ busy=true;if($('createCaseRoom'))$('createCaseRoom').disabled=true;
  try{
-  const state=initialState(mode);let created=null,lastError=null;
-  for(let n=0;n<5&&!created;n++){
-   const code=roomCode();
-   const {data,error}=await db.from('lames_game_rooms').insert({game_key:'playzone_'+mode,room_code:code,host_id:me(),turn_user_id:me(),status:'waiting',state}).select('*').single();
-   if(!error)created=data;else{lastError=error;if(error.code!=='23505')break}
-  }
-  if(!created)throw lastError||new Error('تعذر إنشاء الغرفة.');
-  await attachRoom(created);toast('الغرفة جاهزة. ابعت الكود للمنافس.');
- }catch(e){toast(e.message||'حصل خطأ أثناء إنشاء الغرفة.')}finally{busy=false}
+  const state=initialState(mode);
+  const {data,error}=await db.rpc('lames_playzone_create_room',{p_mode:mode,p_case_key:mode==='case'?selectedCaseKey:null,p_state:state});
+  if(error)throw error;
+  const created=data?.id?data:(Array.isArray(data)?data[0]:null);
+  if(!created?.id||!created?.room_code)throw new Error('الغرفة اتعملت لكن رمز الدعوة لم يصل. حاول مرة أخرى.');
+  await attachRoom(created);
+  $('inviteCodeBig').textContent=created.room_code;
+  toast('تم إنشاء الغرفة! رمز الدعوة جاهز للإرسال.');
+ }catch(e){console.error('create room',e);toast(e.message||'حصل خطأ أثناء إنشاء الغرفة.')}
+ finally{busy=false;updateSelectedCase()}
 }
 async function joinRoom(code){
  if(busy)return;busy=true;
@@ -834,11 +841,14 @@ async function loadProfile(){
  $('userName').textContent=name;$('userAvatar').textContent=name.slice(0,1).toUpperCase();
  $('authWall').classList.remove('open');setConnection(true,'متصل كضيف');return true;
 }
-document.querySelectorAll('[data-mode]').forEach(b=>{b.disabled=true;b.addEventListener('click',()=>{if(b.dataset.mode==='case')createRoom('case')})});
+document.querySelectorAll('[data-mode]').forEach(b=>{b.disabled=false;b.addEventListener('click',()=>{if(b.dataset.mode==='case')$('caseLibraryGrid').scrollIntoView({behavior:'smooth',block:'center'});else createRoom(b.dataset.mode)})});
+$('createCaseRoom').onclick=()=>createRoom('case');
 $('joinRoomBtn').onclick=()=>joinRoom($('joinCode').value);
 $('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
 $('copyRoomCode').onclick=()=>room&&copyText(room.room_code);
 $('copyInvite').onclick=()=>room&&copyText(inviteUrl());
+$('copyInviteCode').onclick=()=>room&&copyText(room.room_code);
+$('shareInvite').onclick=async()=>{if(!room)return;const url=inviteUrl();const text='انضم لي في لعبة لميس! رمز الغرفة: '+room.room_code+'\nرابط الدخول: '+url;try{if(navigator.share)await navigator.share({title:'دعوة للعب في لميس',text,url});else await copyText(text)}catch(e){if(e.name!=='AbortError')await copyText(text)}};
 $('leaveRoom').onclick=leaveCurrentRoom;
 $('backHome').onclick=()=>room?leaveCurrentRoom():location.href='./index.html';
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value)});
