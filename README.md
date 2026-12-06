@@ -28,3 +28,10 @@
 - `rules.html`: القواعد.
 
 المؤقت يبدأ من الخادم عند انضمام اللاعب الثاني. مزامنة حالة الغرفة تتم باستطلاع دوري قصير.
+
+
+## Ludo Arena
+- Open `ludo.html` for a separate 2- or 4-player private Ludo room.
+- Each player has four pieces; server-side dice rolls, move validation, safe squares, captures, bonus rolls, three consecutive sixes, and exact home entry are enforced by Supabase RPC.
+- Live room state and chat are stored in Supabase. Microphone voice chat uses browser WebRTC with Supabase Realtime broadcast signaling and requires HTTPS plus microphone permission.
+- Files: `ludo.html`, `ludo.css`, `ludo.js`. Ludo has its own visual system and does not replace the Millionaire game.

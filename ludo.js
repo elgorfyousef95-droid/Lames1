@@ -65,7 +65,7 @@ function renderPawns(state){
 function renderChat(messages){
  const box=$('chatMessages');const sorted=[...(messages||[])].reverse();box.innerHTML='';
  if(!sorted.length){const e=document.createElement('div');e.className='chat-empty';e.textContent='رسائل الغرفة هتظهر هنا.';box.append(e);return}
- sorted.forEach(m=>{const item=document.createElement('div');item.className='chat-message'+(m.guest_id===guest.guest_id?' mine':'');const name=document.createElement('b');name.textContent=m.guest_id===guest.guest_id?'أنت':m.name;const body=document.createElement('p');body.textContent=m.body;item.append(name,body);box.append(item)})
+ sorted.forEach(m=>{const item=document.createElement('div');item.className='chat-message'+(m.guest_id===guest.guest_id?' mine':'');const name=document.createElement('b');name.textContent=m.guest_id===guest.guest_id?'أنت':m.name;const body=document.createElement('p');body.textContent=m.body;item.append(name,body);box.append(item)});box.scrollTop=box.scrollHeight
 }
 function renderState(state){
  latestState=state;renderPlayers(state);renderPawns(state);renderChat(state.chat);
