@@ -17,10 +17,18 @@
 </main><footer>LAMES PLAY WORLD · دخول سريع باسم مستعار</footer>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY),$=id=>document.getElementById(id);
-const{data:{session}}=await db.auth.getSession();if(!session){location.replace('./login.html?next=./index.html')}
-else{try{const{data:{user},error}=await db.auth.getUser();if(error||!user)throw error||new Error('No active user');const{data:p,error:pe}=await db.from('profiles').select('display_name,username,avatar_url,role,is_verified').eq('id',user.id).single();if(pe)throw pe;const name=p.display_name||p.username||'لاعب LAMES';$('playerName').textContent=name;$('playerNumber').textContent=user.is_anonymous?'حساب ضيف · '+user.id.slice(0,8):'رقم الحساب: '+(user.user_metadata?.account_number||'—');$('avatar').textContent=name.slice(0,1);if(p.avatar_url){$('avatar').style.backgroundImage='url('+JSON.stringify(p.avatar_url)+')';$('avatar').textContent=''}if(p.is_verified){$('verified').textContent='✓ حساب موثق';$('verified').classList.remove('off')}else{$('verified').textContent='○ الحساب غير موثق'}$('status').textContent='متصل · '+(user.user_metadata?.display_name||p.display_name||p.username||'لاعب');}catch(e){console.error(e);$('status').textContent='تعذر تحميل الملف';}}
-$('logout').onclick=async()=>{await db.auth.signOut();location.replace('./login.html')};
+const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}}),$=id=>document.getElementById(id);
+let guest=null;try{guest=JSON.parse(localStorage.getItem('lames_guest_profile_v1')||'null')}catch{}
+if(!guest?.guest_id){location.replace('./login.html?next=./hub.html')}
+else{
+ const name=guest.display_name||'لاعب LAMES';
+ $('playerName').textContent=name;
+ $('playerNumber').textContent='ضيف · '+guest.guest_id.slice(0,8).toUpperCase();
+ $('avatar').textContent=name.slice(0,1);
+ $('verified').textContent='○ لاعب ضيف';
+ $('status').textContent='متصل كضيف';
+}
+$('logout').onclick=()=>{localStorage.removeItem('lames_guest_profile_v1');location.replace('./login.html')};
 $('inviteCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
 $('join').onclick=()=>{const code=$('inviteCode').value.trim();if(!code){$('inviteCode').focus();return}location.href='./'+$('gameSelect').value+'?room='+encodeURIComponent(code)};
 $('inviteCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('join').click()});
