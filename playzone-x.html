@@ -308,7 +308,7 @@ let playzoneGames=[];
 let caseProgress=null;
 let selectedCaseKey=null;
 let agentMaps=[];
-let user=null,profile=null,room=null,roomChannel=null,roomMode=null,selectedClues=[],busy=false,toastTimer=null,localAgentLocation=null,resolving=new Set();
+let user=null,profile=null,room=null,roomChannel=null,pollTimer=null,pollBusy=false,roomMode=null,selectedClues=[],busy=false,toastTimer=null,localAgentLocation=null,resolving=new Set();
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
 function setConnection(online,label){$('connectionDot').classList.toggle('online',!!online);$('connectionText').textContent=label}
 function secretKey(kind){return 'lames-playzone-'+kind+'-'+room.id+'-'+user.id}
@@ -410,6 +410,7 @@ async function sendChatMessage(){
  }catch(e){lastChatSentAt=0;toast(e.message||'تعذر إرسال الرسالة.')}
 }
 function showHome(){
+ if(pollTimer){clearInterval(pollTimer);pollTimer=null}
  if(roomChannel){db.removeChannel(roomChannel);roomChannel=null}
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}
  room=null;roomMode=null;selectedClues=[];caseProgress=null;chatMessages=[];
@@ -501,6 +502,19 @@ async function attachRoom(row){
  if(room.state?.mode==='cipher')restoreCodePrompt();
  if(room.state?.mode==='agent'){restoreAgentLocation();renderRoom()}
  resolvePending();
+ pollTimer=setInterval(async()=>{
+  if(pollBusy||!room||room.id!==row.id)return;
+  pollBusy=true;
+  try{
+   const {data:latest}=await db.from('lames_game_rooms').select('*').eq('id',row.id).maybeSingle();
+   if(latest&&latest.updated_at!==room.updated_at){
+    room=latest;updateHeader();if(room.state?.mode==='case')await loadCaseProgress();renderRoom();resolvePending();
+   }
+   const before=chatMessages.map(x=>x.id).join(',');
+   await loadChatMessages();
+   if(before!==chatMessages.map(x=>x.id).join(','))renderChatPanel();
+  }catch(e){console.warn('Room sync fallback',e)}finally{pollBusy=false}
+ },2200);
 }
 function renderRoom(){
  if(!room)return;
@@ -816,7 +830,7 @@ $('copyInvite').onclick=()=>room&&copyText(inviteUrl());
 $('leaveRoom').onclick=leaveCurrentRoom;
 $('backHome').onclick=()=>room?leaveCurrentRoom():location.href='./index.html';
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value)});
-window.addEventListener('beforeunload',()=>{if(roomChannel)db.removeChannel(roomChannel);if(chatChannel)db.removeChannel(chatChannel)});
+window.addEventListener('beforeunload',()=>{if(pollTimer)clearInterval(pollTimer);if(roomChannel)db.removeChannel(roomChannel);if(chatChannel)db.removeChannel(chatChannel)});
 async function boot(){
  try{
   const ok=await loadProfile();if(!ok)return;
