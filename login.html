@@ -12,7 +12,7 @@ const $=id=>document.getElementById(id),next=new URLSearchParams(location.search
 function safeNext(v){return v.startsWith('./')&&!v.includes('://')?v:'./hub.html'}
 const DEVICE_KEY='lames_guest_device_v1';
 function deviceKey(){let k=localStorage.getItem(DEVICE_KEY);if(!k){k=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem(DEVICE_KEY,k)}return k}
-if(localStorage.getItem('lames_guest_profile_v1'))location.replace(safeNext(next));
+try{const saved=JSON.parse(localStorage.getItem('lames_guest_profile_v1')||'null');if(saved?.guest_id&&localStorage.getItem('lames_guest_device_v1'))location.replace(safeNext(next))}catch{}
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('submit');btn.disabled=true;btn.textContent='جارٍ حفظ بياناتك...';$('notice').textContent='';
  try{
