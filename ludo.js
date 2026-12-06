@@ -53,7 +53,7 @@ function renderPawns(state){
  const myPlayer=state.players.find(p=>p.guest_id===guest.guest_id),myTurn=state.players[state.turn_index]?.guest_id===guest.guest_id;
  state.players.forEach(player=>player.pieces.forEach((progress,index)=>{
   const [r,c]=positionFor(player,progress,index);const cell=cellAt(r,c);if(!cell)return;
-  const pawn=document.createElement('button');pawn.type='button';pawn.className='pawn '+player.color;pawn.textContent=String(index+1);pawn.title=player.name+' — عسكري '+(index+1);
+  const pawn=document.createElement('button');pawn.type='button';pawn.className='pawn '+player.color;pawn.dataset.token=player.guest_id+'-'+index;pawn.textContent=String(index+1);pawn.title=player.name+' — عسكري '+(index+1);
   const canMove=myTurn&&player.guest_id===guest.guest_id&&state.dice!==null&&(progress===-1?state.dice===6:progress+state.dice<=56);
   if(canMove){pawn.classList.add('selectable');pawn.onclick=()=>movePawn(index)}
   else pawn.disabled=true;
@@ -97,9 +97,17 @@ async function rollDice(){
  try{const r=await rpc('ludo_roll_dice',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device});$('dice').textContent=r.dice;$('diceCaption').textContent='نتيجة رمية النرد';if(r.three_sixes)$('gameMessage').textContent='ثلاث ستات متتالية! الدور انتقل للاعب التالي.';else if(r.no_moves)$('gameMessage').textContent=r.bonus_roll?'مفيش حركة متاحة، عندك رمية إضافية بسبب الستة.':'لا توجد حركة ممكنة. الدور انتقل.';await refresh()}
  catch(e){message('gameMessage',e.message||'تعذر رمي النرد.',true)}finally{setTimeout(()=>$('dice').classList.remove('rolling'),650)}
 }
+async function animatePiece(player,index,from,to){
+ const board=$('board'),source=board.querySelector('[data-token="'+player.guest_id+'-'+index+'"]');if(!source)return;
+ const startRect=source.getBoundingClientRect(),ghost=source.cloneNode(true);ghost.disabled=true;ghost.classList.remove('selectable');ghost.style.position='fixed';ghost.style.left=startRect.left+'px';ghost.style.top=startRect.top+'px';ghost.style.width=startRect.width+'px';ghost.style.height=startRect.height+'px';ghost.style.margin='0';ghost.style.inset='auto';ghost.style.zIndex='9999';ghost.style.transition='transform 105ms cubic-bezier(.2,.7,.3,1)';ghost.style.pointerEvents='none';document.body.append(ghost);source.style.visibility='hidden';
+ const steps=[];if(from===-1)steps.push(0);else for(let n=from+1;n<=to;n++)steps.push(n);
+ for(const progress of steps){const [r,c]=positionFor(player,progress,index),cell=cellAt(r,c);if(!cell)continue;const rect=cell.getBoundingClientRect();ghost.style.transform='translate('+(rect.left+rect.width/2-startRect.left-startRect.width/2)+'px,'+(rect.top+rect.height/2-startRect.top-startRect.height/2)+'px) scale(.9)';await new Promise(resolve=>setTimeout(resolve,115))}
+ ghost.remove();source.style.visibility='';
+}
 async function movePawn(index){
  document.querySelectorAll('.pawn').forEach(p=>p.disabled=true);
- try{const r=await rpc('ludo_move_piece',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device,p_piece_index:index});if(r.captured)$('gameMessage').textContent='قطعت '+r.captured+' من عساكر الخصم!';else if(r.bonus_roll)$('gameMessage').textContent='حركة ممتازة! عندك رمية إضافية.';await refresh()}
+ const old=latestState,player=old?.players?.find(p=>p.guest_id===guest.guest_id),from=player?.pieces?.[index],to=from===-1?0:from+old.dice;
+ try{const r=await rpc('ludo_move_piece',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device,p_piece_index:index});if(player)await animatePiece(player,index,from,to);if(r.captured)$('gameMessage').textContent='قطعت '+r.captured+' من عساكر الخصم!';else if(r.bonus_roll)$('gameMessage').textContent='حركة ممتازة! عندك رمية إضافية.';await refresh()}
  catch(e){message('gameMessage',e.message||'الحركة غير متاحة.',true);await refresh()}
 }
 async function sendChat(body){await rpc('ludo_send_message',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device,p_body:body})}
