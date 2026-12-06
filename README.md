@@ -20,3 +20,11 @@ Game catalog, case files, clues, clue relations, solutions, maps, room state, ch
 - 44 clue relationships
 - 8 private case solutions
 - 54 quiz questions currently in the quiz bank
+
+
+## Offline AI investigation
+- `offline.html`: single-player case investigation against a device rival with four difficulty levels (beginner, investigator, expert, master).
+- Download the offline case pack while online. The pack stores 8 active cases, 64 clues, 44 clue relationships, and 8 solutions locally on the device.
+- The offline page includes evidence discovery, clue linking, hint penalties, evidence search, score comparison, local progress saving, and a service worker that caches the offline game shell.
+- Offline play does not create multiplayer rooms or sync scores until a future online-sync feature is added.
+- Database RPC: `lames_playzone_offline_pack()`, which validates the registered LAMES guest identity before returning the game pack.
