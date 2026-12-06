@@ -19,7 +19,7 @@
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}}),$=id=>document.getElementById(id);
 let guest=null;try{guest=JSON.parse(localStorage.getItem('lames_guest_profile_v1')||'null')}catch{}
-if(!guest?.guest_id){location.replace('./login.html?next=./hub.html')}
+if(!guest?.guest_id||!localStorage.getItem('lames_guest_device_v1')){location.replace('./login.html?next=./hub.html')}
 else{
  const name=guest.display_name||'لاعب LAMES';
  $('playerName').textContent=name;
