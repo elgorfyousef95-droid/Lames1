@@ -27,13 +27,14 @@ function buildBoard(){
  const trackMap=new Map(track.map((p,i)=>[p.join(','),i]));
  const homeMap=new Map();Object.entries(lanes).forEach(([color,arr])=>arr.forEach(p=>homeMap.set(p.join(','),color)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+  if(r>=6&&r<=8&&c>=6&&c<=8)continue;
   const el=document.createElement('div');el.className='board-cell';el.style.gridRow=String(r+1);el.style.gridColumn=String(c+1);el.dataset.cell=r+','+c;
   const key=r+','+c;const zone=baseCell(r,c);if(zone&&!trackMap.has(key)&&!homeMap.has(key))el.classList.add('yard-cell');
   if(trackMap.has(key)){const n=trackMap.get(key);el.classList.add('track');if([0,8,13,21,26,34,39,47].includes(n))el.classList.add('safe');for(const [color,start] of Object.entries(starts))if(n===start)el.classList.add('start-'+color)}
   if(homeMap.has(key))el.classList.add('home-'+homeMap.get(key));
   board.append(el);cells.push(el)
  }
- const center=document.createElement('div');center.className='center-finish';center.innerHTML='<span></span>';board.append(center);
+ const center=document.createElement('div');center.className='center-finish';center.dataset.cell='7,7';center.innerHTML='<span></span>';board.append(center);
  board._cells=cells;
 }
 function cellAt(r,c){return $('board').querySelector('[data-cell="'+r+','+c+'"]')}
