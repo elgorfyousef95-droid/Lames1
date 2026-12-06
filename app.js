@@ -47,11 +47,11 @@ if($('questionText')){
  }
  function renderQuestion(q,state){
   if(!q){$('questionText').textContent=state.status==='waiting'?'في انتظار انضمام اللاعب الثاني...':'انتهت المسابقة';$('options').innerHTML='';return}
-  if(lastQuestion!==q.question_no){lastQuestion=q.question_no;answered=false;hiddenOptions=[];lifelinesUsed={fifty_fifty:false,audience:false};$('feedback').textContent='';$('audienceBox').hidden=true;$('fifty').disabled=false;$('audience').disabled=false}
+  if(lastQuestion!==q.question_no){lastQuestion=q.question_no;answered=false;hiddenOptions=[];$('feedback').textContent='';$('audienceBox').hidden=true}
   $('questionNo').textContent='السؤال '+q.question_no+' من 15';
   $('category').textContent=q.category;
   $('questionText').textContent=q.prompt_ar;
-  $('options').innerHTML=q.options.map((v,i)=>'<button class="option" data-index="'+i+'" '+((hiddenOptions.includes(i)||answered)?'disabled':'')+'><span class="letter">'+['أ','ب','ج','د'][i]+'</span><span>'+v+'</span></button>').join('');
+  $('options').innerHTML=q.options.map((v,i)=>'<button class="option '+(hiddenOptions.includes(i)?'eliminated':'')+'" data-index="'+i+'" '+((hiddenOptions.includes(i)||answered)?'disabled':'')+'><span class="letter">'+['أ','ب','ج','د'][i]+'</span><span>'+v+'</span></button>').join('');
   document.querySelectorAll('.option').forEach(b=>b.onclick=()=>answer(Number(b.dataset.index)));
   renderLadder(q.question_no);
   if(state.my_answer){answered=true;document.querySelectorAll('.option').forEach(b=>b.disabled=true);$('feedback').textContent='تم تسجيل إجابتك. في انتظار المنافس...'}
@@ -74,7 +74,7 @@ if($('questionText')){
    const s=await rpc('millionaire_room_state',{p_room_code:code,p_guest_id:guest.guest_id,p_device_key:device});
    $('roomCodeLabel').textContent=code;$('hostName').textContent=s.host_name||'المضيف';$('guestName').textContent=s.guest_name||'في انتظار الضيف';
    $('hostScore').textContent=s.host_score??0;$('guestScore').textContent=s.guest_score??0;
-   const isHost=guest.guest_id!==null&&s.host_name===guest.display_name;
+   const isHost=!!s.is_host;
    $('mySide').textContent=isHost?'أنت المضيف':'أنت الضيف';
    if(s.status==='waiting'){$('waiting').hidden=false;$('gameArea').hidden=true;$('waitingText').textContent='شارك كود الغرفة مع صديقك. بمجرد انضمامه تبدأ المسابقة.';return}
    $('waiting').hidden=true;
@@ -82,6 +82,7 @@ if($('questionText')){
    $('gameArea').hidden=false;$('finish').hidden=true;
    const deadline=s.question_deadline?new Date(s.question_deadline).getTime():Date.now();const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('timer').textContent=seconds;$('timer').classList.toggle('urgent',seconds<=8);
    renderQuestion(s.question,s);
+   const used=s.used_lifelines||[];$('fifty').disabled=used.includes('fifty_fifty')||!!s.my_answer;$('audience').disabled=used.includes('audience')||!!s.my_answer;
    $('answersStatus').textContent=(s.answers?.length||0)+' / 2 إجابات تم تسجيلها';
   }catch(e){setMsg('gameMsg',e.message||'تعذر تحديث حالة الغرفة.',true)}
  }
