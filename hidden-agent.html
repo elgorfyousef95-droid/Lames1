@@ -209,7 +209,7 @@ body[data-game-page="agent"] .game-card:not([data-mode="agent"]){display:none!im
 body[data-game-page="agent"] .game-card[data-mode="agent"]{min-height:430px}
 body[data-game-page="agent"] .case-library{display:none!important}
 @media(max-width:650px){body[data-game-page="agent"] .game-card[data-mode="agent"]{min-height:360px}}
-</style>
+.invite-share{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.invite-share .invite-code{font:900 23px 'Playfair Display',serif;letter-spacing:6px;color:#f4d28c;border:1px dashed #e9c47a88;border-radius:12px;padding:8px 13px;background:#e9c47a12}.invite-share-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid #ffffff16;background:#e9c47a08}@media(max-width:600px){.room-head{align-items:flex-start;flex-direction:column}.room-code{width:100%;justify-content:space-between}.invite-share{width:100%}.invite-share .invite-code{flex:1;text-align:center}}</style>
 <script>(function(){document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault()})})();</script></head>
 <body data-game-page="agent">
 <div id="app">
@@ -271,7 +271,7 @@ body[data-game-page="agent"] .case-library{display:none!important}
   <div class="room-code"><span>كود الغرفة</span><b id="roomCodeLabel">------</b><button class="ghost" id="copyRoomCode">نسخ</button></div>
  </div>
  <div class="room-shell">
-  <div class="room-banner"><div><h3 id="bannerTitle">استعد للمواجهة</h3><p id="bannerText">شارك الكود مع اللاعب الثاني لبدء الجولة.</p></div><div class="action-row"><button class="secondary" id="copyInvite">نسخ رابط الدعوة</button><button class="secondary" id="leaveRoom">العودة للألعاب</button></div></div>
+  <div class="room-banner"><div><h3 id="bannerTitle">استعد للمواجهة</h3><p id="bannerText">شارك الكود مع اللاعب الثاني لبدء الجولة.</p></div><div class="action-row"><button class="secondary" id="copyInvite">نسخ رابط الدعوة</button><button class="secondary" id="shareInvite">إرسال الدعوة</button><button class="secondary" id="leaveRoom">العودة للألعاب</button></div></div><div class="invite-share-wrap"><div><small>رمز الدعوة الخاص بالغرفة</small><strong>ابعته للاعب الثاني ليدخل نفس الغرفة</strong></div><div class="invite-share"><span class="invite-code" id="inviteCodeBig">------</span><button class="primary" id="copyInviteCode">نسخ الرمز</button></div></div>
   <div class="room-content">
    <div class="players-bar" id="playersBar"></div>
    <div id="gameContent"></div>
@@ -444,7 +444,7 @@ function renderPlayers(){
 }
 function updateHeader(){
  if(!room)return;
- const m=currentMode();$('roomGlyph').textContent=m.glyph;$('roomGameTitle').textContent=m.title;$('roomSubtitle').textContent=m.subtitle;$('roomCodeLabel').textContent=room.room_code;
+ const m=currentMode();$('roomGlyph').textContent=m.glyph;$('roomGameTitle').textContent=m.title;$('roomSubtitle').textContent=m.subtitle;$('roomCodeLabel').textContent=room.room_code;if($('inviteCodeBig'))$('inviteCodeBig').textContent=room.room_code;
 }
 function inviteUrl(){return location.origin+location.pathname+'?room='+room.room_code}
 async function copyText(value){try{await navigator.clipboard.writeText(value);toast('اتنسخ بنجاح. ابعته لمنافسك.')}catch{const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('اتنسخ بنجاح.')}}
@@ -466,15 +466,13 @@ function initialState(mode){
 async function createRoom(mode){
  if(busy)return;busy=true;
  try{
-  const state=initialState(mode);let created=null,lastError=null;
-  for(let n=0;n<5&&!created;n++){
-   const code=roomCode();
-   const {data,error}=await db.from('lames_game_rooms').insert({game_key:'playzone_'+mode,room_code:code,host_id:me(),turn_user_id:me(),status:'waiting',state}).select('*').single();
-   if(!error)created=data;else{lastError=error;if(error.code!=='23505')break}
-  }
-  if(!created)throw lastError||new Error('تعذر إنشاء الغرفة.');
-  await attachRoom(created);toast('الغرفة جاهزة. ابعت الكود للمنافس.');
- }catch(e){toast(e.message||'حصل خطأ أثناء إنشاء الغرفة.')}finally{busy=false}
+  const state=initialState(mode);
+  const {data,error}=await db.rpc('lames_playzone_create_room',{p_mode:mode,p_case_key:null,p_state:state});
+  if(error)throw error;const created=data?.id?data:(Array.isArray(data)?data[0]:null);
+  if(!created?.id||!created?.room_code)throw new Error('الغرفة اتعملت لكن رمز الدعوة لم يصل. حاول مرة أخرى.');
+  await attachRoom(created);$('inviteCodeBig').textContent=created.room_code;toast('تم إنشاء الغرفة! رمز الدعوة جاهز للإرسال.');
+ }catch(e){console.error('create room',e);toast(e.message||'حصل خطأ أثناء إنشاء الغرفة.')}
+ finally{busy=false}
 }
 async function joinRoom(code){
  if(busy)return;busy=true;
@@ -835,6 +833,8 @@ $('joinRoomBtn').onclick=()=>joinRoom($('joinCode').value);
 $('joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
 $('copyRoomCode').onclick=()=>room&&copyText(room.room_code);
 $('copyInvite').onclick=()=>room&&copyText(inviteUrl());
+$('copyInviteCode').onclick=()=>room&&copyText(room.room_code);
+$('shareInvite').onclick=async()=>{if(!room)return;const url=inviteUrl();const message='انضم لي في لعبة لميس! رمز الغرفة: '+room.room_code+'\nرابط الدخول: '+url;try{if(navigator.share)await navigator.share({title:'دعوة للعب في لميس',text:message,url});else await copyText(message)}catch(e){if(e.name!=='AbortError')await copyText(message)}};
 $('leaveRoom').onclick=leaveCurrentRoom;
 $('backHome').onclick=()=>room?leaveCurrentRoom():location.href='./index.html';
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value)});
