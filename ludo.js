@@ -182,7 +182,7 @@ function boot(){
  $('copyInvite').onclick=()=>copy(inviteUrl()).then(()=>message('gameMessage','تم نسخ رابط الدعوة.'));
  $('leaveGame').onclick=async()=>{await stopVoice();clearInterval(pollTimer);clearInterval(chatTimer);location.href='./ludo.html'};
  const params=new URLSearchParams(location.search);const code=params.get('room');
- if(code){roomCode=code.toUpperCase();if(!guest?.guest_id||!localStorage.getItem(DEVICE)){message('lobbyMsg','اكتب اسمك ثم انضم إلى الغرفة.');return}showGame();buildBoard();refresh().then(startPolling)}
+ if(code){roomCode=code.toUpperCase();$('roomCode').value=roomCode;if(!guest?.guest_id||!localStorage.getItem(DEVICE)){message('lobbyMsg','اكتب اسمك ثم اضغط انضمام لإكمال الدعوة.');return}(async()=>{try{await rpc('ludo_room_state',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device})}catch(e){if((e.message||'').includes('not_a_room_member'))await rpc('ludo_join_room',{p_room_code:roomCode,p_guest_id:guest.guest_id,p_device_key:device});else throw e}showGame();buildBoard();await refresh();startPolling()})().catch(e=>message('lobbyMsg',e.message||'تعذر فتح الدعوة.',true))}
  window.addEventListener('pagehide',()=>{clearInterval(pollTimer);clearInterval(chatTimer);stopVoice()});
 }
 boot();
