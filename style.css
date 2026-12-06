@@ -16,3 +16,5 @@ body[data-theme="classic"]{background:radial-gradient(ellipse at 50% -15%,#6b301
 body[data-theme="classic"] .hero,body[data-theme="classic"] .entry,body[data-theme="classic"] .questionPanel,body[data-theme="classic"] .ladderPanel{background-color:#21120e;border-color:#b9854c88}
 body[data-theme="classic"] .goldBtn{background:linear-gradient(135deg,#f0c17a,#9d542b);color:#1b0d07}
 @media(max-width:600px){.matchSettings{grid-template-columns:1fr}.lifeBtn{min-width:calc(50% - 8px);flex:1}}
+
+.homeNav{display:flex;gap:8px;align-items:center}.ludoLink{border-color:#48c99b88;color:#a5f0cf;background:#48c99b12}@media(max-width:420px){.homeNav{gap:5px}.homeNav .rulesLink{padding:6px 8px;font-size:10px}}

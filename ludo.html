@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101725">
+<title>لودو | LAMES PLAYZONE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./ludo.css">
+<script>(function(){['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault(),{passive:false}));document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})})();</script>
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="ludo-top">
+ <a class="brand" href="./index.html"><span class="brand-icon">L</span><span>LAMES <small>PLAYZONE</small></span></a>
+ <div class="top-actions"><span class="live-status"><i></i> لعب مباشر</span><a href="./index.html" class="back-link">العودة للألعاب</a></div>
+</header>
+<main class="ludo-shell">
+ <section id="lobby" class="lobby">
+  <div class="lobby-copy"><span class="eyebrow">THE CLASSIC. REIMAGINED.</span><h1>العبها <em>لودو</em></h1><p>ارمِ النرد، حرّك عساكرك، اقطع طريق منافسيك، ووصّل الأربعة إلى البيت. تحدّي مباشر مع أصحابك.</p>
+   <div class="lobby-highlights"><span>4 عساكر لكل لاعب</span><span>حتى 4 لاعبين</span><span>شات وصوت مباشر</span></div>
+  </div>
+  <div class="lobby-card">
+   <div class="card-heading"><div><small>PLAY WITH FRIENDS</small><h2>جهّز لعبتك</h2></div><span class="dice-emblem">⚄</span></div>
+   <label for="playerName">اسم اللاعب</label><input id="playerName" maxlength="24" placeholder="اكتب اسمك" autocomplete="nickname">
+   <label>عدد اللاعبين</label><div class="player-count"><button type="button" data-count="2" class="count-option active">لاعبان <small>مواجهة سريعة</small></button><button type="button" data-count="4" class="count-option">4 لاعبين <small>كل واحد لنفسه</small></button></div>
+   <button id="createRoom" class="primary-action">إنشاء غرفة خاصة <span>←</span></button>
+   <div class="join-divider"><span>أو ادخل بكود دعوة</span></div>
+   <div class="join-row"><input id="roomCode" maxlength="6" placeholder="كود الغرفة" autocomplete="off"><button id="joinRoom" class="secondary-action">انضمام</button></div>
+   <p id="lobbyMsg" class="status-message"></p>
+   <div class="privacy-note"><span>◈</span> الغرفة خاصة. شارك الكود مع أصحابك فقط.</div>
+  </div>
+ </section>
+ <section id="game" class="game-layout" hidden>
+  <div class="game-head">
+   <div><div class="eyebrow">PRIVATE MATCH <b id="roomCodeLabel">------</b></div><h2>ساحة اللودو</h2></div>
+   <div class="game-head-actions"><button id="copyInvite" class="small-action">نسخ الدعوة</button><button id="leaveGame" class="small-action danger">خروج</button></div>
+  </div>
+  <div class="game-columns">
+   <section class="board-column">
+    <div id="playersBar" class="players-bar"></div>
+    <div class="board-frame"><div id="board" class="board" aria-label="لوحة لعبة لودو"></div><div id="boardOverlay" class="board-overlay" hidden></div></div>
+    <div class="board-legend"><span><i class="legend-safe"></i> مربع آمن</span><span><i class="legend-home"></i> طريق البيت</span><span id="turnLabel">في انتظار اللاعبين</span></div>
+   </section>
+   <aside class="control-column">
+    <div class="turn-card"><div class="turn-card-top"><span>دور اللاعب</span><b id="turnName">بانتظار البداية</b></div><div class="dice-stage"><div id="dice" class="dice-face">—</div><div id="diceCaption">ارمِ النرد لتبدأ</div></div><button id="rollDice" class="roll-button" disabled>ارمِ النرد</button><p id="gameMessage" class="game-message">عندما يكتمل عدد اللاعبين تبدأ المباراة.</p></div>
+    <div class="social-card">
+     <div class="social-head"><div><small>LIVE ROOM</small><h3>تواصل اللاعبين</h3></div><span class="online-pill"><i></i> متصل</span></div>
+     <div class="voice-row"><button id="voiceButton" class="voice-button"><span>♩</span><b>تشغيل المايك</b></button><span id="voiceState">الميكروفون مغلق</span></div>
+     <div id="chatMessages" class="chat-messages"><div class="chat-empty">رسائل الغرفة هتظهر هنا.</div></div>
+     <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="300" placeholder="اكتب رسالة..." autocomplete="off"><button type="submit" aria-label="إرسال">➤</button></form>
+     <div class="social-foot">الصوت يعمل بعد السماح باستخدام الميكروفون.</div>
+    </div>
+   </aside>
+  </div>
+  <div id="waitingPanel" class="waiting-panel" hidden><span class="waiting-pulse"></span><div><b>الغرفة جاهزة لاستقبال اللاعبين</b><p id="waitingText">شارك كود الدعوة وانتظر اكتمال المقاعد.</p></div></div>
+ </section>
+ <section class="rules-strip">
+  <div><b>كيف تكسب؟</b><span>أخرج العسكري برمية 6، ولف حول اللوحة، وادخل بيتك بالرقم المضبوط.</span></div>
+  <div><b>القطع والعودة</b><span>لو وقفت على عسكري خصم في مربع غير آمن يرجع للقاعدة. والـ6 أو القطع يمنحك رمية إضافية.</span></div>
+  <div><b>احمِ عساكرك</b><span>مربعات النجمة ومربعات البداية آمنة من القطع.</span></div>
+ </section>
+</main>
+<footer class="ludo-footer">LAMES PLAYZONE <span>•</span> LUDO ARENA</footer>
+<script type="module" src="./ludo.js"></script>
+</body></html>
