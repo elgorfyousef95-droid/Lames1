@@ -7,22 +7,32 @@
 </script></head><body><div class="scene"></div><main class="shell"><section class="story"><div class="brand"><span class="mark">L</span>LAMES <span style="font:600 11px Cairo;letter-spacing:1px">PLAY WORLD</span></div><div class="story-copy"><div class="eyebrow">WELCOME BACK TO THE ARENA</div><h1>حسابك هو هويتك.<br>والتحدي مستنيك.</h1><p>ادخل باسم تختاره وخش الساحة فورًا. مفيش رقم حساب ولا كلمة مرور ولا خطوات تسجيل طويلة.</p></div><div class="feature">دخول سريع كضيف · اسم مستعار فقط</div></section><section class="form-side"><div class="eyebrow">PLAYER ACCESS</div><h2>ادخل الساحة</h2><div class="sub">اكتب الاسم اللي تحب يظهر للمنافسين. تقدر تبدأ اللعب فورًا كضيف.</div><form id="loginForm"><div class="field"><label for="displayName">اسم اللاعب</label><input id="displayName" maxlength="24" autocomplete="nickname" placeholder="مثلاً: الصقر الذهبي" required></div><button class="submit" id="submit" type="submit">دخول إلى عالم LAMES</button><div class="notice" id="notice" role="status"></div></form><a class="back" href="./index.html">العودة إلى صفحة البداية</a><div class="secure"><b>دخول كضيف:</b> اسمك المستعار يظهر داخل الغرف والمباريات. لو مسحت بيانات المتصفح أو بدّلت الجهاز، قد تحتاج تدخل باسم جديد.</div></section></main>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY);
-const $=id=>document.getElementById(id);
-const next=new URLSearchParams(location.search).get('next')||'./hub.html';
+const URL='https://ejmraawueuvfjiwoxmgm.supabase.co',KEY='sb_publishable_imzPFzby1Qvb7GsNmBxJoA_Yz2wztpX',db=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const $=id=>document.getElementById(id),next=new URLSearchParams(location.search).get('next')||'./hub.html';
 function safeNext(v){return v.startsWith('./')&&!v.includes('://')?v:'./hub.html'}
-const{data:{session}}=await db.auth.getSession();if(session)location.replace(safeNext(next));
+const DEVICE_KEY='lames_guest_device_v1';
+function deviceKey(){let k=localStorage.getItem(DEVICE_KEY);if(!k){k=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem(DEVICE_KEY,k)}return k}
+const saved=localStorage.getItem('lames_guest_profile_v1');
+if(saved){try{const g=JSON.parse(saved);if(g.guest_id&&g.display_name)location.replace(safeNext(next))}catch{}}
 $('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('submit');btn.disabled=true;btn.textContent='جارٍ تجهيز دخولك...';$('notice').textContent='';
+ e.preventDefault();const btn=$('submit');btn.disabled=true;btn.textContent='جارٍ حفظ بياناتك...';$('notice').textContent='';
  try{
   const display_name=$('displayName').value.trim().replace(/\\s+/g,' ');
   if(display_name.length<2)throw new Error('اكتب اسمًا من حرفين على الأقل.');
-  const username='guest_'+crypto.randomUUID().replace(/-/g,'').slice(0,12);
-  const{data,error}=await db.auth.signInAnonymously({options:{data:{display_name,username,guest_mode:true}}});
-  if(error)throw error;
-  if(!data.session)throw new Error('لم يتم إنشاء جلسة الضيف. حاول مرة أخرى.');
+  const key=deviceKey();
+  let{data:existing,error:findError}=await db.from('lames_guest_players').select('guest_id,display_name').eq('device_key',key).maybeSingle();
+  if(findError)throw findError;
+  let guest=existing;
+  if(guest){
+   const{data,error}=await db.from('lames_guest_players').update({display_name,last_seen_at:new Date().toISOString()}).eq('guest_id',guest.guest_id).select('guest_id,display_name').single();
+   if(error)throw error;guest=data;
+  }else{
+   const{data,error}=await db.from('lames_guest_players').insert({display_name,device_key:key}).select('guest_id,display_name').single();
+   if(error)throw error;guest=data;
+  }
+  localStorage.setItem('lames_guest_profile_v1',JSON.stringify({guest_id:guest.guest_id,display_name:guest.display_name}));
   location.replace(safeNext(next));
- }catch(err){$('notice').textContent=err.message||'تعذر الدخول الآن. حاول مرة أخرى.';}
- finally{btn.disabled=false;btn.textContent='دخول إلى عالم LAMES';}
+ }catch(err){$('notice').textContent=err.message||'تعذر حفظ التسجيل. حاول مرة أخرى.'}
+ finally{btn.disabled=false;btn.textContent='دخول إلى عالم LAMES'}
 });
 </script></body></html>
