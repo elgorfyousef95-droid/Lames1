@@ -39,7 +39,19 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');cle
 function readGuest(){try{return JSON.parse(localStorage.getItem('lames_guest_profile_v1')||'null')}catch{return null}}
 function setPack(p){pack=p;localStorage.setItem(PACK,JSON.stringify(p));renderLibrary();$('packStatus').textContent='جاهزة · '+p.cases.length+' قضايا';$('resume').disabled=!localStorage.getItem(SAVE);$('packNotice').textContent='تم حفظ '+p.cases.length+' قضية و'+p.clues.length+' قرينة و'+p.links.length+' علاقة على هذا الجهاز. آخر تحديث: '+new Date(p.created_at||Date.now()).toLocaleString('ar-EG')}
 function loadPack(){try{const p=JSON.parse(localStorage.getItem(PACK)||'null');if(p?.cases?.length&&p?.clues?.length){setPack(p);return true}}catch{}return false}
-async function downloadPack(){const guest=readGuest(),device=localStorage.getItem('lames_guest_device_v1');if(!guest?.guest_id||!device){toast('افتح لميس وسجّل اسم اللاعب أولاً.');return}if(!navigator.onLine){toast('اتصل بالإنترنت مرة واحدة لتحميل القضايا.');return}$('downloadPack').disabled=true;$('downloadPack').textContent='جاري تحميل الملفات...';try{const r=await fetch(API+'/rest/v1/rpc/lames_playzone_offline_pack',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json','x-lames-guest-id':guest.guest_id,'x-lames-device-key':device},body:'{}'});const data=await r.json();if(!r.ok)throw Error(data.message||data.error||'تعذر تحميل حزمة القضايا');if(!data.cases?.length)throw Error('حزمة القضايا فارغة');setPack(data);toast('تم تنزيل مكتبة القضايا. تقدر تلعب من غير إنترنت.')}catch(e){toast(e.message||'فشل التحميل')}finally{$('downloadPack').disabled=false;$('downloadPack').textContent='تحميل / تحديث حزمة القضايا'}}
+async function downloadPack(){
+ if(!navigator.onLine){toast('اتصل بالإنترنت مرة واحدة لتحميل القضايا.');return}
+ const btn=$('downloadPack');btn.disabled=true;btn.textContent='جاري الاتصال بقاعدة البيانات...';$('packStatus').textContent='جاري التحميل';$('packNotice').textContent='يتم جلب ملفات القضايا والأدلة والعلاقات...';
+ try{
+  const r=await fetch(API+'/rest/v1/rpc/lames_playzone_offline_pack',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Accept:'application/json'},body:'{}'});
+  const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{throw new Error('الخادم رجّع استجابة غير مفهومة (HTTP '+r.status+').')}
+  if(!r.ok)throw new Error((data.message||data.error||data.details||'تعذر تحميل حزمة القضايا')+' · HTTP '+r.status);
+  if(!data||!Array.isArray(data.cases)||!data.cases.length||!Array.isArray(data.clues)||!data.clues.length)throw new Error('وصل رد من قاعدة البيانات لكن محتوى القضايا أو الأدلة فارغ.');
+  setPack(data);$('packStatus').textContent='تم التحميل بنجاح';$('packNotice').textContent='تم حفظ '+data.cases.length+' قضية و'+data.clues.length+' قرينة و'+(data.links?.length||0)+' علاقة على هذا الجهاز. يمكنك الآن فصل الإنترنت واللعب.';
+  toast('تم تنزيل مكتبة القضايا بنجاح.');
+ }catch(e){$('packStatus').textContent='فشل التحميل';$('packNotice').textContent=e.message||'تعذر التحميل. حاول مرة أخرى.';toast(e.message||'فشل التحميل')}
+ finally{btn.disabled=false;btn.textContent='تحميل / تحديث حزمة القضايا'}
+}
 function renderLibrary(){if(!pack)return;$('caseCount').textContent=pack.cases.length+' ملفات';$('caseGrid').innerHTML=pack.cases.map(c=>'<button class="case" data-case="'+esc(c.case_key)+'"><small>CASE '+String(c.sort_order||0).padStart(2,'0')+' · LEVEL '+c.difficulty+'/5</small><b>'+esc(c.title_ar)+'</b><span>'+esc(c.place_ar)+'<br>'+esc(c.story_ar).slice(0,120)+'…</span><em>'+c.estimated_minutes+' دقيقة تقريبًا</em></button>').join('');document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>startGame(b.dataset.case));}
 function clueRows(){return game.case.clues||[]}
 function currentLevel(){return levels[$('difficulty').value]||levels.normal}
