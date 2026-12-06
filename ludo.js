@@ -7,7 +7,7 @@ const colors=['red','blue','yellow','green'],colorNames={red:'الأحمر',blue
 const starts={red:0,blue:13,yellow:26,green:39};
 const track=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
 const lanes={red:[[7,1],[7,2],[7,3],[7,4],[7,5]],blue:[[1,7],[2,7],[3,7],[4,7],[5,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9]],green:[[13,7],[12,7],[11,7],[10,7],[9,7]]};
-const yards={red:[[9,2],[9,4],[11,2],[11,4]],blue:[[2,2],[2,4],[4,2],[4,4]],yellow:[[2,10],[2,12],[4,10],[4,12]],green:[[9,10],[9,12],[11,10],[11,12]]};
+const yards={red:[[2,2],[2,4],[4,2],[4,4]],blue:[[2,10],[2,12],[4,10],[4,12]],yellow:[[9,10],[9,12],[11,10],[11,12]],green:[[9,2],[9,4],[11,2],[11,4]]};
 let guest=null,device=null,roomCode=null,maxPlayers=2,latestState=null,pollTimer=null,chatTimer=null,voiceChannel=null,voiceStream=null,peers={},candidateQueues={},voiceEnabled=false,selectedCount=2;
 function getGuest(){try{return JSON.parse(localStorage.getItem(PROFILE)||'null')}catch{return null}}
 function getDevice(){let k=localStorage.getItem(DEVICE);if(!k){k=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem(DEVICE,k)}return k}
@@ -18,17 +18,17 @@ function inviteUrl(){return location.origin+location.pathname+'?room='+encodeURI
 async function copy(text){try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}}
 function playerCountSetup(){document.querySelectorAll('.count-option').forEach(b=>b.onclick=()=>{selectedCount=Number(b.dataset.count);document.querySelectorAll('.count-option').forEach(x=>x.classList.toggle('active',x===b))})}
 function showGame(){ $('lobby').hidden=true;$('game').hidden=false;$('roomCodeLabel').textContent=roomCode }
-function baseCell(r,c){if(r<6&&c<6)return 'blue';if(r<6&&c>8)return 'yellow';if(r>8&&c>8)return 'green';if(r>8&&c<6)return 'red';return null}
+function baseCell(r,c){if(r<6&&c<6)return 'red';if(r<6&&c>8)return 'blue';if(r>8&&c>8)return 'yellow';if(r>8&&c<6)return 'green';return null}
 function buildBoard(){
  const board=$('board');board.innerHTML='';
- const zones=[{color:'blue',row:'1/7',col:'1/7'},{color:'yellow',row:'1/7',col:'10/16'},{color:'red',row:'10/16',col:'1/7'},{color:'green',row:'10/16',col:'10/16'}];
+ const zones=[{color:'red',row:'1/7',col:'1/7'},{color:'blue',row:'1/7',col:'10/16'},{color:'green',row:'10/16',col:'1/7'},{color:'yellow',row:'10/16',col:'10/16'}];
  zones.forEach(z=>{const el=document.createElement('div');el.className='base-zone base-'+z.color;el.style.gridRow=z.row;el.style.gridColumn=z.col;board.append(el)});
  const cells=[];
  const trackMap=new Map(track.map((p,i)=>[p.join(','),i]));
  const homeMap=new Map();Object.entries(lanes).forEach(([color,arr])=>arr.forEach(p=>homeMap.set(p.join(','),color)));
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
-  const el=document.createElement('div');el.className='board-cell';el.dataset.cell=r+','+c;
-  const key=r+','+c;
+  const el=document.createElement('div');el.className='board-cell';el.style.gridRow=String(r+1);el.style.gridColumn=String(c+1);el.dataset.cell=r+','+c;
+  const key=r+','+c;const zone=baseCell(r,c);if(zone&&!trackMap.has(key)&&!homeMap.has(key))el.classList.add('yard-cell');
   if(trackMap.has(key)){const n=trackMap.get(key);el.classList.add('track');if([0,8,13,21,26,34,39,47].includes(n))el.classList.add('safe');for(const [color,start] of Object.entries(starts))if(n===start)el.classList.add('start-'+color)}
   if(homeMap.has(key))el.classList.add('home-'+homeMap.get(key));
   board.append(el);cells.push(el)
@@ -122,7 +122,13 @@ function sendSignal(to,payload){return voiceChannel?.send({type:'broadcast',even
 async function syncPeers(){
  if(!voiceChannel||!voiceStream)return;
  const presence=voiceChannel.presenceState();
- for(const [key,items] of Object.entries(presence)){const remote=items?.[0]?.guest_id||key;if(remote&&remote!==guest.guest_id)await createPeer(remote)}
+ for(const [key,items] of Object.entries(presence)){
+  const remote=items?.[0]?.guest_id||key;if(!remote||remote===guest.guest_id)continue;
+  const existed=!!peers[remote],pc=await createPeer(remote),senders=pc.getSenders().map(s=>s.track?.id);let added=false;
+  voiceStream.getTracks().forEach(t=>{if(!senders.includes(t.id)){pc.addTrack(t,voiceStream);added=true}});
+  if(existed&&added&&guest.guest_id.localeCompare(remote)>0)await sendSignal(remote,{type:'renegotiate'});
+  else if(existed&&added&&guest.guest_id.localeCompare(remote)<0&&pc.signalingState==='stable'){const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal(remote,{type:'offer',sdp:pc.localDescription})}
+ }
 }
 async function createPeer(remote){
  if(peers[remote])return peers[remote];
