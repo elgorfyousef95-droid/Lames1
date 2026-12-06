@@ -491,9 +491,10 @@ async function attachRoom(row){
  if(chatChannel){db.removeChannel(chatChannel);chatChannel=null}
  room=row;roomMode=row.state?.mode;selectedClues=[];chatMessages=[];
  caseProgress=null;
- if(roomMode==='case')await loadCaseProgress();
- await loadChatMessages();
  showRoom();updateHeader();renderRoom();
+ try{if(roomMode==='case')await loadCaseProgress()}catch(e){console.warn('Case progress will load after room opens',e)}
+ try{await loadChatMessages()}catch(e){console.warn('Chat will reconnect after room opens',e);chatMessages=[]}
+ renderRoom();renderChatPanel();
  roomChannel=db.channel('playzone-room-'+row.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'lames_game_rooms',filter:'id=eq.'+row.id},payload=>{
   if(!payload.new)return;
   room=payload.new;updateHeader();renderRoom();resolvePending();
@@ -501,7 +502,7 @@ async function attachRoom(row){
  chatChannel=db.channel('playzone-chat-'+row.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'lames_playzone_chat',filter:'room_id=eq.'+row.id},payload=>{
   if(payload.new&&!chatMessages.some(x=>x.id===payload.new.id)){chatMessages.push(payload.new);chatMessages=chatMessages.slice(-50);renderChatPanel()}
  }).subscribe();
- await loadChatMessages();renderChatPanel();
+ try{await loadChatMessages();renderChatPanel()}catch(e){console.warn('Chat refresh deferred',e)}
  const {data:latest}=await db.from('lames_game_rooms').select('*').eq('id',row.id).maybeSingle();
  if(latest){room=latest;if(room.state?.mode==='case')await loadCaseProgress();renderRoom();resolvePending()}
  if(room.state?.mode==='cipher')restoreCodePrompt();
