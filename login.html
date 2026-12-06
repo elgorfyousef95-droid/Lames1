@@ -12,25 +12,17 @@ const $=id=>document.getElementById(id),next=new URLSearchParams(location.search
 function safeNext(v){return v.startsWith('./')&&!v.includes('://')?v:'./hub.html'}
 const DEVICE_KEY='lames_guest_device_v1';
 function deviceKey(){let k=localStorage.getItem(DEVICE_KEY);if(!k){k=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem(DEVICE_KEY,k)}return k}
-const saved=localStorage.getItem('lames_guest_profile_v1');
-if(saved){try{const g=JSON.parse(saved);if(g.guest_id&&g.display_name)location.replace(safeNext(next))}catch{}}
+if(localStorage.getItem('lames_guest_profile_v1'))location.replace(safeNext(next));
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('submit');btn.disabled=true;btn.textContent='جارٍ حفظ بياناتك...';$('notice').textContent='';
  try{
   const display_name=$('displayName').value.trim().replace(/\\s+/g,' ');
   if(display_name.length<2)throw new Error('اكتب اسمًا من حرفين على الأقل.');
-  const key=deviceKey();
-  let{data:existing,error:findError}=await db.from('lames_guest_players').select('guest_id,display_name').eq('device_key',key).maybeSingle();
-  if(findError)throw findError;
-  let guest=existing;
-  if(guest){
-   const{data,error}=await db.from('lames_guest_players').update({display_name,last_seen_at:new Date().toISOString()}).eq('guest_id',guest.guest_id).select('guest_id,display_name').single();
-   if(error)throw error;guest=data;
-  }else{
-   const{data,error}=await db.from('lames_guest_players').insert({display_name,device_key:key}).select('guest_id,display_name').single();
-   if(error)throw error;guest=data;
-  }
-  localStorage.setItem('lames_guest_profile_v1',JSON.stringify({guest_id:guest.guest_id,display_name:guest.display_name}));
+  const{data,error}=await db.rpc('lames_register_guest',{p_display_name:display_name,p_device_key:deviceKey()});
+  if(error)throw error;
+  const guest=Array.isArray(data)?data[0]:data;
+  if(!guest?.guest_id)throw new Error('لم يتم إنشاء معرّف اللاعب.');
+  localStorage.setItem('lames_guest_profile_v1',JSON.stringify({guest_id:guest.guest_id,display_name:guest.display_name||display_name}));
   location.replace(safeNext(next));
  }catch(err){$('notice').textContent=err.message||'تعذر حفظ التسجيل. حاول مرة أخرى.'}
  finally{btn.disabled=false;btn.textContent='دخول إلى عالم LAMES'}
