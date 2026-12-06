@@ -315,7 +315,7 @@ let playzoneGames=[];
 let caseProgress=null;
 let selectedCaseKey=null;
 let agentMaps=[];
-let user=null,profile=null,room=null,roomChannel=null,pollTimer=null,pollBusy=false,roomMode=null,selectedClues=[],busy=false,toastTimer=null,localAgentLocation=null,resolving=new Set();
+let user=null,profile=null,room=null,roomChannel=null,chatChannel=null,chatMessages=[],lastChatSentAt=0,pollTimer=null,pollBusy=false,roomMode=null,selectedClues=[],busy=false,toastTimer=null,localAgentLocation=null,resolving=new Set();
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
 function setConnection(online,label){$('connectionDot').classList.toggle('online',!!online);$('connectionText').textContent=label}
 function secretKey(kind){return 'lames-playzone-'+kind+'-'+room.id+'-'+user.id}
