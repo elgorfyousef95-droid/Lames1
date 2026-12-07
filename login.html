@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><link rel="stylesheet" href="./style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<title>Lames — تسجيل الدخول</title></head>
+<body class="auth-page"><div class="auth-backdrop"></div>
+<main class="auth-shell">
+  <a class="back-link" href="./index.html">العودة للبداية</a>
+  <section class="auth-card">
+    <div class="brand-row"><div class="brand-mark">L</div><div><b>LAMES</b><small>YOUR WORLD. YOUR PEOPLE.</small></div></div>
+    <div class="eyebrow">WELCOME BACK</div><h1>أهلاً بعودتك</h1><p class="muted">ادخل إلى عالمك وتابع كل جديد مع أصحابك.</p>
+    <form id="loginForm" class="auth-form" autocomplete="off">
+      <label for="identifier">رقم الهاتف أو اسم المستخدم</label>
+      <input id="identifier" name="lames_account_identifier" type="text" placeholder="01012345678 أو username" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      <label for="password">كلمة المرور</label>
+      <div class="password-field"><input id="password" name="lames_account_password" type="password" placeholder="اكتب كلمة المرور" autocomplete="current-password" required><button type="button" class="reveal" id="revealPassword">إظهار</button></div>
+      <button class="btn btn-primary full" id="loginButton" type="submit">تسجيل الدخول</button>
+      <p id="loginMessage" class="form-message" role="status"></p>
+    </form>
+    <div class="auth-switch">لسه معندكش حساب؟ <a href="./register.html">أنشئ حسابك الآن</a></div>
+  </section>
+  <p class="auth-caption">Lames · مساحة واحدة لكل اهتماماتك</p>
+</main>
+<script type="module" src="./login.js"></script></body></html>
