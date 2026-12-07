@@ -1324,6 +1324,7 @@ async function initialize(){
   const params=new URLSearchParams(location.search);
   const requested=params.get("conversation_id");
   const notificationId=params.get("notification_id");
+  const newGroup=params.get("new_group");
   if(notificationId){
     try{await markNotificationRead(notificationId);}catch(error){console.warn("notification read tracking",error)}
   }
@@ -1331,6 +1332,7 @@ async function initialize(){
     const found=state.conversations.find(x=>x.id===requested);
     if(found)await openConversation(found.id);
   }
+  if(newGroup==="1"){showModal("createGroupModal");history.replaceState(null,"","chat.html");}
 }
 
 async function loadConversations(){
