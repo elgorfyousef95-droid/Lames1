@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080916">
+<title>عالم المهام | Lames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#080916;--panel:#17182d;--purple:#a58aff;--cyan:#68e2dc;
+ --gold:#f5cf7b;--green:#62dfad;--red:#ff8298;
+ --text:#faf8ff;--muted:#aaa8c4;--line:rgba(255,255,255,.1)
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Cairo,sans-serif}
+body{position:fixed;inset:0}
+button,a{font:inherit;color:inherit}button{border:0;cursor:pointer}a{text-decoration:none}
+.page{position:relative;width:100%;max-width:1100px;height:100%;margin:auto;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.background{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 12% 10%,rgba(125,83,255,.24),transparent 34%),radial-gradient(ellipse at 90% 48%,rgba(20,181,193,.15),transparent 35%),linear-gradient(145deg,#080916,#11132b 48%,#090b19)}
+.topbar{flex:none;min-height:66px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;background:rgba(9,10,26,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#c1aaff,#714bdb);box-shadow:0 8px 25px #8b63f455}
+.brand-icon svg{width:25px;height:25px}
+.brand-name{font-size:14px;font-weight:900}.brand-caption{font-size:9px;color:var(--muted);letter-spacing:1px}
+.header-actions{display:flex;gap:8px}
+.icon-button{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;border:1px solid var(--line);background:#ffffff0c}
+.icon-button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.scroll-area{flex:1;min-height:0;overflow-y:auto;padding:16px 14px 28px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8065c5 transparent}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:210px;padding:23px 19px;border-radius:25px;border:1px solid #c4aeff44;background:radial-gradient(ellipse at 83% 22%,#79d6ff4d,transparent 27%),radial-gradient(ellipse at 8% 95%,#c77cff50,transparent 38%),linear-gradient(115deg,#20194a,#272052 43%,#12384b);box-shadow:0 18px 45px #0005}
+.hero:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;left:-75px;top:-95px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+.hero-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:25px;background:#ffffff17;border:1px solid #ffffff25;color:#d9faff;font-size:9px;font-weight:900}
+.hero-kicker svg{width:14px;height:14px;stroke:var(--gold);fill:none}
+.hero h1{font-size:clamp(27px,6vw,38px);font-weight:900;margin-top:10px}
+.hero p{max-width:540px;margin-top:5px;color:#e0dcf3;font-size:11px;line-height:2}
+.hero-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.meta-pill{padding:6px 10px;border-radius:25px;background:#05081955;border:1px solid #ffffff25;font-size:9px;font-weight:800}
+.hero-art{position:absolute;left:20px;bottom:15px;width:90px;height:90px;border:1px solid #ffffff35;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 12px #ffffff08}
+.hero-art svg{width:45px;height:45px;stroke:#ffe7a8;fill:none;stroke-width:1.4}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.summary-card{padding:12px 10px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1e1d3a,#0f1327)}
+.summary-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#a58aff22;color:var(--purple);margin-bottom:6px}
+.summary-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.summary-value{font-size:19px;font-weight:900}.summary-label{font-size:9px;color:var(--muted);font-weight:700}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 2px 11px}
+.section-heading h2{font-size:16px;font-weight:900}
+.section-heading span{font-size:9px;color:var(--muted)}
+.section-mark{display:flex;align-items:center;gap:8px}
+.section-mark:before{content:"";width:4px;height:19px;border-radius:5px;background:linear-gradient(var(--purple),var(--cyan))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 13px}
+.tab{min-height:54px;padding:8px 4px;border:1px solid var(--line);border-radius:15px;background:#ffffff08;color:#aaa8c4;font-size:11px;font-weight:900;transition:.2s}
+.tab span{display:block;font-size:9px;font-weight:600;margin-top:2px;color:#9996b4}
+.tab.active{color:#fff;border-color:#a58aff88;background:linear-gradient(135deg,#7255bd77,#276b7770);box-shadow:0 7px 20px #8065c533}
+.tab.active span{color:#d9d0ff}
+.task-list{display:grid;gap:12px}
+.task-card{--a:#8869e9;--b:#25335f;--glow:#8b69e94d;position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(125deg,#232246,#0e1428);box-shadow:0 12px 28px #0004}
+.task-card:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 5% 5%,var(--glow),transparent 48%),linear-gradient(115deg,var(--b),transparent 75%)}
+.task-card:after{content:"";position:absolute;z-index:-1;width:140px;height:140px;left:-55px;top:-65px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 17px #ffffff08,0 0 0 37px #ffffff05}
+.cat-messages{--a:#69c9ed;--b:#153e59;--glow:#39bce74a}
+.cat-posts{--a:#c58aff;--b:#43275e;--glow:#b166ff4a}
+.cat-comments{--a:#70d9bd;--b:#174b4b;--glow:#43d5af40}
+.cat-gifts{--a:#ffc875;--b:#604025;--glow:#ffae4b4d}
+.cat-store{--a:#f4a4d0;--b:#572b50;--glow:#f276be40}
+.cat-video{--a:#85a9ff;--b:#273c72;--glow:#668fff4d}
+.cat-reactions{--a:#ff91a6;--b:#612c4a;--glow:#ff67974a}
+.cat-rooms{--a:#e1bd75;--b:#4d4427;--glow:#e5bb5b40}
+.task-card.completed{border-color:#62dfad66}.task-card.claimed{border-color:#62dfad44;opacity:.9}
+.task-inner{padding:14px}
+.task-top{display:flex;align-items:flex-start;gap:10px}
+.task-icon{width:45px;height:45px;flex:none;display:grid;place-items:center;border-radius:15px;color:var(--a);background:#ffffff17;border:1px solid #ffffff25}
+.task-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.task-info{flex:1;min-width:0}
+.task-title{font-size:13px;font-weight:900;line-height:1.7}
+.task-description{font-size:10px;line-height:1.9;color:#c6c4dc;margin-top:3px}
+.task-reward{min-width:65px;text-align:center;padding:7px 6px;border-radius:12px;background:#05081655;border:1px solid #ffffff20;color:#ffdf9c;font-size:12px;font-weight:900}
+.task-reward small{display:block;font-size:8px;color:#e3d3b4}
+.task-divider{height:1px;margin:12px 0;background:linear-gradient(90deg,transparent,#ffffff30,transparent)}
+.task-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.difficulty{display:inline-flex;padding:4px 9px;border-radius:20px;background:#ffffff15;color:#e3ddf7;font-size:9px;font-weight:900}
+.difficulty.easy{color:#85e8ba;background:#52d6a41f}
+.difficulty.medium{color:#f6d58a;background:#f1c87520}
+.difficulty.hard{color:#ffad96;background:#ff806620}
+.progress-text{direction:ltr;color:#dedbef;font-size:10px;font-weight:900}
+.progress-track{height:8px;margin-top:9px;overflow:hidden;border-radius:20px;background:#0005}
+.progress-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--a),#fff0bd);transition:width .4s}
+.task-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.task-category{font-size:9px;color:#c4c0dc;font-weight:800}
+.claim-button{min-width:112px;min-height:37px;padding:7px 12px;border-radius:11px;background:linear-gradient(120deg,var(--a),#b9a4ff);color:#171326;font-size:10px;font-weight:900}
+.claim-button:disabled{cursor:not-allowed;opacity:.55}
+.claim-button.claimed{color:#8be9bf;background:#52d6a41f;border:1px solid #52d6a440;box-shadow:none}
+.state-box{padding:25px 14px;text-align:center;border:1px dashed #ffffff30;border-radius:18px;background:#13152bcc;color:var(--muted);font-size:11px;line-height:2}
+.loading{padding:30px;text-align:center;color:var(--muted);font-size:11px}
+.spinner{width:28px;height:28px;margin:0 auto 10px;border:3px solid #ffffff20;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.retry{margin-top:10px;background:linear-gradient(120deg,#8e73ed,#68cbd1)}
+.info-panel{margin-top:18px;padding:16px;border-radius:18px;border:1px solid #a58aff33;background:linear-gradient(120deg,#2c235d88,#13263588)}
+.info-panel h3{font-size:12px;font-weight:900;color:#e6ddff}
+.info-panel p{margin-top:5px;color:#c0bdd5;font-size:10px;line-height:2}
+.message{display:none;position:fixed;z-index:30;top:max(78px,env(safe-area-inset-top));left:14px;right:14px;max-width:450px;margin:auto;padding:12px 15px;border-radius:13px;font-size:11px;font-weight:800;text-align:center;background:#24243d;border:1px solid var(--line);box-shadow:0 12px 30px #0006}
+.message.show{display:block}.message.success{border-color:#52d6a455;color:#8de7c1}.message.error{border-color:#ff718755;color:#ff9cab}
+.bottom-nav{flex:none;min-height:62px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:5px;border-top:1px solid var(--line);background:#090a19f5;backdrop-filter:blur(20px)}
+.nav-item{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8987a5;font-size:9px;font-weight:800}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav-item.active{color:#bcaaff}
+@media(min-width:720px){.scroll-area{padding:24px 25px}.hero{padding:30px;min-height:240px}.task-list{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{left:55px;bottom:35px;transform:scale(1.2)}}
+@media(max-width:390px){.scroll-area{padding-right:10px;padding-left:10px}.hero{padding:19px 14px}.hero-art{left:-10px;opacity:.55;transform:scale(.8)}.task-inner{padding:12px}.task-title{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="background"></div>
+<div class="page">
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.8 14.5 9.5 21.2 12 14.5 14.5 12 21.2 9.5 14.5 2.8 12 9.5 9.5 12 2.8Z"/><path d="m18.5 2 .7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/></svg></div>
+  <div><div class="brand-name">Lames</div><div class="brand-caption">MISSIONS & ACHIEVEMENTS</div></div>
+ </div>
+ <div class="header-actions">
+  <a class="icon-button" href="wallet.html" aria-label="المحفظة"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V6a3 3 0 0 1 3-3h12M16 14h5"/><circle cx="16" cy="14" r=".8"/></svg></a>
+  <a class="icon-button" href="home.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg></a>
+ </div>
+</header>
+
+<main class="scroll-area">
+ <section class="hero">
+  <div class="hero-kicker"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg> تحديات وإنجازات هانون</div>
+  <h1>عالم المهام</h1>
+  <p>أنجز التحديات اليومية والأسبوعية والشهرية، اجمع مكافآتك، واصنع سجل إنجازاتك داخل Lames.</p>
+  <div class="hero-meta">
+   <div class="meta-pill" id="todayLabel">جاري تحميل التاريخ...</div>
+   <div class="meta-pill" id="cycleLabel">دورة المهام</div>
+  </div>
+  <div class="hero-art"><svg viewBox="0 0 24 24"><path d="m12 2 8 7-8 13L4 9l8-7Z"/><path d="M4 9h16M9 9l3 13 3-13M8 2l1 7M16 2l-1 7"/></svg></div>
+ </section>
+
+ <section class="summary-grid">
+  <div class="summary-card">
+   <div class="summary-icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></div>
+   <div class="summary-value" id="completedCount">0</div><div class="summary-label">تم استلامها</div>
+  </div>
+  <div class="summary-card">
+   <div class="summary-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+   <div class="summary-value" id="remainingCount">0</div><div class="summary-label">قيد الإنجاز</div>
+  </div>
+  <div class="summary-card">
+   <div class="summary-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+   <div class="summary-value" id="availableRewards">0</div><div class="summary-label">عملات جاهزة</div>
+  </div>
+ </section>
+
+ <div class="section-heading">
+  <div class="section-mark"><h2 id="sectionTitle">المهام اليومية</h2></div>
+  <span id="taskCount">جاري التحميل</span>
+ </div>
+
+ <div class="tabs" role="tablist" aria-label="أنواع المهام">
+  <button class="tab active" data-period="daily">يومية<span>تتجدد كل يوم</span></button>
+  <button class="tab" data-period="weekly">أسبوعية<span>تحديات الأسبوع</span></button>
+  <button class="tab" data-period="monthly">شهرية<span>إنجازات الشهر</span></button>
+ </div>
+
+ <section id="taskList" class="task-list">
+  <div class="loading"><div class="spinner"></div>جاري تجهيز مهامك...</div>
+ </section>
+
+ <section class="info-panel">
+  <h3>كيف تحصل على مكافآتك؟</h3>
+  <p>يتم احتساب تقدمك من نشاطك الفعلي داخل الموقع. عند تحقيق شروط المهمة سيتفعّل زر استلام المكافأة. كل مهمة يمكن استلام مكافأتها مرة واحدة فقط خلال دورتها.</p>
+ </section>
+</main>
+
+<nav class="bottom-nav">
+ <a class="nav-item" href="home.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg>الرئيسية</a>
+ <a class="nav-item" href="store.html"><svg viewBox="0 0 24 24"><path d="M3 8h18l-2 12H5L3 8Z M8 8a4 4 0 0 1 8 0"/></svg>المتجر</a>
+ <a class="nav-item active" href="tasks.html"><svg viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>المهام</a>
+ <a class="nav-item" href="wallet.html"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V6a3 3 0 0 1 3-3h12"/></svg>المحفظة</a>
+ <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>حسابي</a>
+</nav>
+</div>
+<div id="message" class="message"></div>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const taskList=document.getElementById("taskList");
+const messageBox=document.getElementById("message");
+let currentPeriod="daily";
+let messageTimer=null;
+let loadingPeriod=false;
+
+const periodNames={
+ daily:"المهام اليومية",
+ weekly:"المهام الأسبوعية",
+ monthly:"المهام الشهرية"
+};
+
+const icons={
+ messages:`<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9"/></svg>`,
+ posts:`<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>`,
+ comments:`<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7L3 21l1.9-5.7"/></svg>`,
+ gifts_sent:`<svg viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Zm0 0h4.5A2.5 2.5 0 1 0 14 4.5V7Z"/></svg>`,
+ store_purchases:`<svg viewBox="0 0 24 24"><path d="M3 8h18l-2 12H5L3 8ZM8 8a4 4 0 0 1 8 0"/></svg>`,
+ video_minutes:`<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>`,
+ reactions:`<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l7.8-7.5a5.5 5.5 0 0 0 1-8.9Z"/></svg>`,
+ rooms_joined:`<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10V6l7-3 7 3v4M5 10v10h14V10M9 20v-6h6v6"/></svg>`
+};
+
+const labels={easy:"سهلة",medium:"متوسطة",hard:"صعبة",legendary:"أسطورية"};
+const categoryNames={
+ messages:"المحادثات",posts:"المنشورات",comments:"التعليقات",
+ gifts_sent:"الهدايا",store_purchases:"المتجر",
+ video_minutes:"الفيديو",reactions:"التفاعلات",rooms_joined:"الغرف والألعاب"
+};
+
+function showMessage(text,type="success"){
+ messageBox.textContent=text;
+ messageBox.className="message show "+type;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>messageBox.className="message",3500);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function formatDate(value){
+ if(!value)return "";
+ const date=new Date(value+"T12:00:00");
+ return new Intl.DateTimeFormat("ar-EG",{
+  weekday:"long",day:"numeric",month:"long",year:"numeric"
+ }).format(date);
+}
+
+function formatRange(start,end){
+ if(!start||!end)return "دورة المهام";
+ const a=new Date(start+"T12:00:00");
+ const b=new Date(end+"T12:00:00");
+ const f=new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long"});
+ return f.format(a)+" — "+f.format(b);
+}
+
+function metricForTask(task){
+ const key=String(task.metric_key||"");
+ if(categoryNames[key])return key;
+ const taskKey=String(task.task_key||"");
+ for(const [part,metric] of [
+  ["messages","messages"],["post","posts"],["comments","comments"],
+  ["gift","gifts_sent"],["store","store_purchases"],
+  ["video","video_minutes"],["reaction","reactions"],["room","rooms_joined"]
+ ]){
+  if(taskKey.includes(part))return metric;
+ }
+ return "messages";
+}
+
+function renderTasks(tasks){
+ const list=Array.isArray(tasks)?tasks:[];
+ let claimedCount=0,remainingCount=0,available=0;
+
+ list.forEach(task=>{
+  if(task.claimed)claimedCount++;
+  else{
+   remainingCount++;
+   if(task.completed)available+=Number(task.reward_coins||0);
+  }
+ });
+
+ document.getElementById("completedCount").textContent=claimedCount;
+ document.getElementById("remainingCount").textContent=remainingCount;
+ document.getElementById("availableRewards").textContent=available.toLocaleString("en-US");
+ document.getElementById("taskCount").textContent=list.length+" مهام";
+
+ if(!list.length){
+  taskList.innerHTML=`<div class="state-box">لا توجد مهام متاحة في هذا القسم حاليًا.</div>`;
+  return;
+ }
+
+ taskList.innerHTML=list.map(task=>{
+  const metric=metricForTask(task);
+  const target=Number(task.target_count||0);
+  const progress=Math.min(target,Number(task.progress||0));
+  const percent=target>0?Math.min(100,progress/target*100):0;
+  const completed=Boolean(task.completed);
+  const claimed=Boolean(task.claimed);
+  const title=escapeHTML(task.title_ar||"مهمة جديدة");
+  const description=escapeHTML(task.description_ar||"أنجز المطلوب للحصول على المكافأة.");
+  const reward=Number(task.reward_coins||0).toLocaleString("en-US");
+  const category=categoryNames[metric]||"تحدي";
+  const buttonText=claimed?"تم الاستلام":completed?"استلام المكافأة":"لم تكتمل بعد";
+  const disabled=claimed||!completed;
+  const assignmentId=escapeHTML(task.assignment_id||task.id||"");
+
+  return `
+  <article class="task-card cat-${metric} ${completed?"completed":""} ${claimed?"claimed":""}">
+   <div class="task-inner">
+    <div class="task-top">
+     <div class="task-icon">${icons[metric]||icons.messages}</div>
+     <div class="task-info">
+      <div class="task-title">${title}</div>
+      <div class="task-description">${description}</div>
+     </div>
+     <div class="task-reward">+${reward}<small>عملة</small></div>
+    </div>
+    <div class="task-divider"></div>
+    <div class="task-meta">
+     <span class="difficulty ${escapeHTML(task.difficulty||"")}">${labels[task.difficulty]||"مهمة"}</span>
+     <span class="progress-text">${progress} / ${target}</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+    <div class="task-bottom">
+     <span class="task-category">${category}</span>
+     <button class="claim-button ${claimed?"claimed":""}" data-claim="${assignmentId}" ${disabled?"disabled":""}>${buttonText}</button>
+    </div>
+   </div>
+  </article>`;
+ }).join("");
+}
+
+function showLoadError(error){
+ console.error("Tasks loading error:",error);
+ taskList.innerHTML=`
+ <div class="state-box">
+  تعذر تحميل هذا القسم حاليًا.
+  <br>${escapeHTML(error?.message||"حدث خطأ غير معروف")}
+  <br><button class="claim-button retry" id="retryTasks">إعادة المحاولة</button>
+ </div>`;
+}
+
+async function loadTasks(period=currentPeriod){
+ if(loadingPeriod)return;
+ loadingPeriod=true;
+ currentPeriod=period;
+
+ document.querySelectorAll(".tab").forEach(tab=>{
+  tab.classList.toggle("active",tab.dataset.period===period);
+ });
+
+ document.getElementById("sectionTitle").textContent=periodNames[period];
+ taskList.innerHTML=`<div class="loading"><div class="spinner"></div>جاري تحميل ${periodNames[period]}...</div>`;
+
+ try{
+  let data,error;
+
+  if(period==="daily"){
+   ({data,error}=await supabase.rpc("hanoon_daily_tasks_get"));
+  }else{
+   ({data,error}=await supabase.rpc("hanoon_period_tasks_get",{
+    p_period_type:period
+   }));
+  }
+
+  if(error)throw error;
+  if(!data)throw new Error("لم تصل بيانات المهام.");
+
+  const tasks=Array.isArray(data.tasks)?data.tasks:[];
+  const start=data.period_start||data.month_start;
+  const end=data.period_end||data.month_end;
+
+  if(period==="daily"){
+   document.getElementById("todayLabel").textContent=formatDate(data.task_date)||"مهام اليوم";
+  }else{
+   document.getElementById("todayLabel").textContent=period==="weekly"?"التحديات الأسبوعية":"التحديات الشهرية";
+  }
+
+  document.getElementById("cycleLabel").textContent=formatRange(start,end);
+  renderTasks(tasks);
+ }catch(error){
+  showLoadError(error);
+ }finally{
+  loadingPeriod=false;
+ }
+}
+
+async function claimTask(assignmentId,button){
+ if(!assignmentId||button.disabled)return;
+
+ const oldText=button.textContent;
+ button.disabled=true;
+ button.textContent="جارٍ الاستلام...";
+
+ try{
+  let data,error;
+
+  if(currentPeriod==="daily"){
+   ({data,error}=await supabase.rpc("hanoon_daily_task_claim",{
+    p_assignment_id:assignmentId
+   }));
+  }else{
+   ({data,error}=await supabase.rpc("hanoon_period_task_claim",{
+    p_assignment_id:assignmentId
+   }));
+  }
+
+  if(error)throw error;
+
+  if(!data?.success){
+   throw new Error(data?.message||"لم يتم استلام المكافأة. تأكد من إكمال المهمة.");
+  }
+
+  showMessage("تم استلام "+Number(data.reward_coins||0).toLocaleString("en-US")+" عملة بنجاح!");
+  await loadTasks(currentPeriod);
+ }catch(error){
+  console.error("Claim error:",error);
+  button.disabled=false;
+  button.textContent=oldText;
+  showMessage(error.message||"تعذر استلام المكافأة.","error");
+ }
+}
+
+document.querySelectorAll(".tab").forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  if(tab.dataset.period!==currentPeriod){
+   loadTasks(tab.dataset.period);
+  }
+ });
+});
+
+taskList.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-claim]");
+ if(button){
+  await claimTask(button.dataset.claim,button);
+  return;
+ }
+ if(event.target.id==="retryTasks"){
+  loadTasks(currentPeriod);
+ }
+});
+
+async function initialize(){
+ try{
+  const {data,error}=await supabase.auth.getSession();
+  if(error||!data?.session){
+   window.location.replace("index.html");
+   return;
+  }
+  await loadTasks("daily");
+ }catch(error){
+  showLoadError(error);
+ }
+}
+
+initialize();
+</script>
+</body>
+</html>
